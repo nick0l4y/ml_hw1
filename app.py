@@ -34,7 +34,6 @@ def number(value):
 def translate(value):
     return labels.get(value, value)
 
-# обновляем только текущую вкладку
 @st.fragment
 def single_car():
     form, result = st.columns([2, 1], gap='large')
@@ -42,7 +41,6 @@ def single_car():
 
     with form:
         st.subheader('характеристики автомобиля')
-        st.caption('прогноз меняется автоматически при изменении любого поля')
         left, right = st.columns(2)
 
         with left:
@@ -91,7 +89,6 @@ def single_car():
 
 @st.fragment
 def csv_page():
-    st.subheader('оценка нескольких машин')
     st.write('нужен CSV в кодировке UTF-8. разделитель — запятая, десятичный знак — точка')
     st.download_button('скачать пример', example, 'example.csv', 'text/csv', on_click='ignore')
 
@@ -99,8 +96,7 @@ def csv_page():
         st.code(','.join(model.feature_names_in_), language='text')
         for column, values in options.items():
             st.write(column + ' — ' + ', '.join(values))
-        st.write('можно загрузить исходный cars_test.csv. лишние столбцы игнорируются')
-        st.write('пустые числовые поля модель заполняет медианами из обучающей выборки')
+        st.write('пропуски в числах заполним медианами из обучающей выборки')
 
     upload = st.file_uploader('таблица с характеристиками', type='csv')
     demo = st.checkbox('попробовать на трёх машинах из примера', disabled=upload is not None)
@@ -127,7 +123,7 @@ def csv_page():
     if bad > 0:
         st.warning(f'неположительных прогнозов — {bad}. эти машины требуют ручной оценки')
 
-    st.write(f'обработано строк — {number(len(result))}. порядок сохранён')
+    st.write(f'обработано строк — {number(len(result))}')
     columns = ['prediction', 'status'] + list(table.columns)
     st.dataframe(result[columns].round(2), hide_index=True)
     csv = result.to_csv(index=False).encode('utf-8-sig')
@@ -218,12 +214,6 @@ def coefficients():
     plot_weights(selected.rename(index=labels))
     if group == 'owner':
         st.caption('для тест-драйва есть всего четыре наблюдения. такой вес может быть нестабилен')
-
-    with st.expander('все коэффициенты и свободный член'):
-        st.write('свободный член', number(model['model'].intercept_))
-        st.dataframe(weights.rename('вес').round(2))
-    with st.expander('результаты моделей на тесте'):
-        st.dataframe(metrics[['R² test', 'MSE test', 'попаданий']])
 
 st.title('цена подержанного автомобиля')
 st.caption('модель Ridge  ·  5 840 автомобилей в обучении  ·  годы выпуска 1983–2020')
